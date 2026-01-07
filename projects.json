@@ -1,0 +1,12 @@
+{
+  "projects": [
+    {
+      "name": "synthea",
+      "source_type": "csv",
+      "config": {
+        "path": "data/synthea",
+        "description": "Synthea healthcare simulation data"
+      }
+    }
+  ]
+}

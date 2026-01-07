@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Repository - Data Dictionary</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Professional Black & White Theme */
+        :root {
+            --primary-dark: #1a1a1a;
+            --secondary-dark: #2d2d2d;
+            --light-gray: #f8f9fa;
+            --medium-gray: #6c757d;
+            --border-gray: #dee2e6;
+        }
+
+        .professional-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            margin-bottom: 0;
+        }
+
+        .header-brand {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-brand:hover {
+            color: #e9ecef !important;
+        }
+
+        .header-brand .icon {
+            background: white;
+            color: var(--primary-dark);
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            color: #ced4da;
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        .professional-nav {
+            background: white;
+            border-top: 1px solid var(--border-gray);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--medium-gray);
+            font-weight: 500;
+            border-radius: 0;
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--light-gray);
+            color: var(--primary-dark);
+            border-bottom-color: var(--medium-gray);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-dark);
+            color: white;
+            border-bottom-color: var(--primary-dark);
+        }
+
+        .content-area {
+            background: white;
+            padding: 2rem 0;
+        }
+
+        .page-title {
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--medium-gray);
+            margin-bottom: 2rem;
+        }
+
+        /* Enhanced card styling */
+        .card {
+            border: 1px solid var(--border-gray);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--border-gray);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        /* Keep existing styles */
+        .table-description, .column-description {
+            cursor: pointer;
+        }
+        .description-form {
+            display: none;
+        }
+        .column-link {
+            color: var(--primary-dark);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .column-link:hover {
+            text-decoration: underline;
+        }
+        .stats-badge {
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+
+        /* Professional button styling */
+        .btn-primary {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary-dark);
+            border-color: var(--secondary-dark);
+        }
+
+        /* Smooth scrolling for anchor links */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Sidebar styling */
+        .sticky-top {
+            position: sticky;
+        }
+        
+        .list-group-item-action:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .list-group-item-action.active {
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        /* Table column width adjustments */
+        .table th:nth-child(1), .table td:nth-child(1) { /* Column Name */
+            width: 18%;
+        }
+        .table th:nth-child(2), .table td:nth-child(2) { /* Data Type */
+            width: 13%;
+        }
+        .table th:nth-child(3), .table td:nth-child(3) { /* Description */
+            width: 32%;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .table th:nth-child(4), .table td:nth-child(4) { /* Statistics */
+            width: 27%;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .table th:nth-child(5), .table td:nth-child(5) { /* PHI */
+            width: 10%;
+            text-align: center;
+        }
+
+        /* Better text wrapping for long values */
+        .sample-values {
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 200px;
+        }
+
+        /* Statistics styling */
+        .stats-badge {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Database name styling */
+        .database-name {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        /* Database description styling */
+        .database-description {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .database-description:hover {
+            background-color: var(--light-gray);
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+
+        .database-description-form {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Header -->
+    <header class="professional-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <a href="/" class="header-brand">
+                        <div class="icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div>
+                            <div>Metadata Repository</div>
+                            <p class="header-subtitle">Professional Data Dictionary & Analysis Platform</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="text-light">
+                        <small class="d-block">Current Database</small>
+                        <select id="headerProjectSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto; display: inline-block;">
+                            {% for project in projects %}
+                            <option value="{{ project.name }}" {% if project.name == current_project.name %}selected{% endif %}>
+                                {{ project.name }} ({{ project.source_type }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Professional Navigation -->
+    <nav class="professional-nav">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-start">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/table-view">
+                        <i class="fas fa-table me-2"></i>Table View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tree">
+                        <i class="fas fa-sitemap me-2"></i>Tree View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/erd">
+                        <i class="fas fa-project-diagram me-2"></i>ERD
+                    </a>
+                </li>
+                <li class="nav-item ms-auto">
+                    <a class="nav-link" href="/admin">
+                        <i class="fas fa-cog me-2"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <div class="container-fluid">
+            <!-- Current Database Info -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title mb-1 database-name">{{ current_project.name if current_project else 'No Database Selected' }}</h5>
+                            <p class="database-description text-muted mb-0" data-id="{{ current_project.id if current_project else '' }}">
+                                {{ current_project.description or 'Click to add database description' }}
+                            </p>
+                            <form class="database-description-form" data-type="project">
+                                <input type="hidden" name="id" value="{{ current_project.id if current_project else '' }}">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="description"
+                                           value="{{ current_project.description or '' }}" placeholder="Enter database description">
+                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                    <button type="button" class="btn btn-secondary btn-sm cancel-edit">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="d-flex gap-2 align-items-start">
+                            <!-- PDF Generation Button -->
+                            <button class="btn btn-outline-success" type="button" id="generatePdfBtn">
+                                <i class="fas fa-file-pdf me-2"></i>Generate PDF
+                            </button>
+                            
+                            <!-- Email Button with Dropdown -->
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle" type="button" id="emailDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-envelope me-2"></i>Email
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="emailDropdown" id="emailDropdownMenu">
+                                    <li><h6 class="dropdown-header">Send report to...</h6></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="px-3 py-2 text-muted small" id="emailLoadingText">Loading authorized emails...</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content with Sidebar -->
+            <div class="row">
+                <!-- Left Sidebar with Table Names -->
+                <div class="col-md-3">
+                    <div class="card sticky-top" style="top: 20px;">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-list me-2"></i>Tables for PDF
+                            </h6>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary" id="selectAllTables">
+                                    <i class="fas fa-check-square me-1"></i>All
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="selectNoneTables">
+                                    <i class="fas fa-square me-1"></i>None
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if not no_data and metadata %}
+                            <div class="list-group list-group-flush">
+                                {% for table in metadata %}
+                                <div class="list-group-item d-flex align-items-center">
+                                    <div class="form-check me-3">
+                                        <input class="form-check-input table-checkbox" type="checkbox" 
+                                               value="{{ table.table_name }}" id="table-{{ loop.index }}-checkbox" checked>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a href="#table-{{ loop.index }}" class="text-decoration-none d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="fas fa-table me-2 text-muted"></i>
+                                                <span>{{ table.table_name }}</span>
+                                            </div>
+                                            <div>
+                                                {% if table.has_phi %}
+                                                <i class="fas fa-shield-alt text-danger me-1" title="Contains PHI"></i>
+                                                {% endif %}
+                                                <span class="badge bg-secondary">{{ table.columns|length }}</span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="p-3 text-center text-muted">
+                                <i class="fas fa-table fa-2x mb-2"></i>
+                                <p class="mb-0">No tables found</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="col-md-9">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Data Dictionary</h5>
+                            {% if no_data %}
+                            <div class="alert alert-info">
+                                No data available. Go to the <a href="/admin" class="alert-link">Admin page</a> to scan your data.
+                            </div>
+                            {% else %}
+                                {% for table in metadata %}
+                                <div id="table-{{ loop.index }}" class="table-entry mb-5">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <h3>{{ table.table_name }}</h3>
+                                        {% if table.has_phi %}
+                                        <span class="badge bg-danger ms-2">Contains PHI</span>
+                                        {% endif %}
+                                    </div>
+
+                        <div class="mb-2">
+                            <span class="badge bg-info stats-badge">Rows: {{ table.row_count }}</span>
+                            {% if table.primary_key %}
+                            <span class="badge bg-success stats-badge">Primary Key: {{ table.primary_key }}</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="table-description" data-id="{{ table.id }}">
+                            {{ table.description or 'Click to add table description' }}
+                        </p>
+                        <form class="description-form" data-type="table">
+                            <input type="hidden" name="id" value="{{ table.id }}">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="description"
+                                       value="{{ table.description }}">
+                                <button type="submit" class="btn btn-primary">Save</button>
+                                <button type="button" class="btn btn-secondary cancel-edit">Cancel</button>
+                            </div>
+                        </form>
+
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Column Name</th>
+                                    <th>Data Type</th>
+                                    <th>Description</th>
+                                    <th>Statistics</th>
+                                    <th class="text-center">PHI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for column in table.columns %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('column_details', table_id=table.id, column_name=column.name) }}"
+                                           class="column-link">
+                                            {{ column.name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {{ column.type }}
+                                        {% if column.nullable %}
+                                        <span class="badge bg-warning text-dark">Nullable</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="column-description"
+                                              data-table-id="{{ table.id }}"
+                                              data-column="{{ column.name }}">
+                                            {{ column.description or 'Click to add description' }}
+                                        </span>
+                                        <form class="description-form" data-type="column">
+                                            <input type="hidden" name="table_id" value="{{ table.id }}">
+                                            <input type="hidden" name="column_name" value="{{ column.name }}">
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" name="description"
+                                                       value="{{ column.description }}">
+                                                <button type="submit" class="btn btn-primary">Save</button>
+                                                <button type="button" class="btn btn-secondary cancel-edit">Cancel</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="badge bg-info stats-badge">
+                                                Unique Values: {{ column.unique_count }}
+                                            </span>
+                                        </div>
+                                        {% if column.min_value and column.max_value %}
+                                        <div class="small">
+                                            Range: {{ column.min_value }} - {{ column.max_value }}
+                                        </div>
+                                        {% endif %}
+                                        {% if column.sample_values %}
+                                        <div class="sample-values small">
+                                            Sample values: {{ column.sample_values|join(', ') }}
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if column.has_phi %}
+                                        <i class="fas fa-shield-alt text-danger" title="PHI: {{ column.name }}"></i>
+                                        {% else %}
+                                        <i class="fas fa-check text-success" title="No PHI detected"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal fade" id="newProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newProjectForm">
+                        <div class="mb-3">
+                            <label for="projectName" class="form-label">Project Name</label>
+                            <input type="text" class="form-control" id="projectName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sourceType" class="form-label">Source Type</label>
+                            <select class="form-select" id="sourceType" required>
+                                <option value="">Select source type</option>
+                                <option value="csv">CSV Files</option>
+                                <option value="sqlite">SQLite Database</option>
+                                <option value="xlsx">Excel Workbook (XLSX)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="csvPathGroup" style="display: none;">
+                            <label for="csvPath" class="form-label">CSV Folder Path</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="csvPath" placeholder="Enter folder path or click Browse">
+                                <button class="btn btn-outline-secondary" type="button" id="browseCsvFolder">Browse Folder</button>
+                                <button class="btn btn-outline-info" type="button" id="toggleCsvManual">Manual</button>
+                            </div>
+                            <div class="form-text">Select folder containing CSV files or type the path manually</div>
+                            <input type="file" id="csvFolderInput" webkitdirectory directory style="display: none;">
+                        </div>
+                        <div class="mb-3" id="sqlitePathGroup" style="display: none;">
+                            <label for="sqlitePath" class="form-label">SQLite Database Path</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="sqlitePath" placeholder="Enter file path or click Browse">
+                                <button class="btn btn-outline-secondary" type="button" id="browseSqliteFile">Browse File</button>
+                                <button class="btn btn-outline-info" type="button" id="toggleSqliteManual">Manual</button>
+                            </div>
+                            <div class="form-text">Select SQLite database file (.db) or type the path manually</div>
+                            <input type="file" id="sqliteFileInput" accept=".db,.sqlite,.sqlite3" style="display: none;">
+                        </div>
+                        <div class="mb-3" id="xlsxPathGroup" style="display: none;">
+                            <label for="xlsxPath" class="form-label">Excel Workbook Path</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="xlsxPath" placeholder="Enter file path or click Browse">
+                                <button class="btn btn-outline-secondary" type="button" id="browseXlsxFile">Browse File</button>
+                                <button class="btn btn-outline-info" type="button" id="toggleXlsxManual">Manual</button>
+                            </div>
+                            <div class="form-text">Select Excel workbook file (.xlsx) or type the path manually</div>
+                            <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" style="display: none;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="projectDescription" class="form-label">Description (optional)</label>
+                            <textarea class="form-control" id="projectDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="createProjectBtn">Create Project</button>
+                </div>
+            </div>
+        </div>
+        </div> <!-- End container -->
+    </div> <!-- End content-area -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/mdr.js') }}"></script>
+    <script>
+        // Handle database description editing
+        $(document).ready(function() {
+            // Show description form on click
+            $('.database-description').click(function() {
+                $(this).hide();
+                $(this).siblings('.database-description-form').show();
+                $(this).siblings('.database-description-form').find('input[name="description"]').focus();
+            });
+
+            // Handle database description form submission
+            $('.database-description-form').submit(function(e) {
+                e.preventDefault();
+                const form = $(this);
+                const data = {
+                    type: 'project',
+                    id: form.find('[name="id"]').val(),
+                    description: form.find('[name="description"]').val()
+                };
+
+                $.ajax({
+                    url: '/update_description',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function() {
+                        const description = data.description || 'Click to add database description';
+                        form.hide();
+                        form.siblings('.database-description').text(description).show();
+                    },
+                    error: function(xhr) {
+                        alert('Error updating description: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                    }
+                });
+            });
+
+            // Handle cancel button for database description
+            $('.database-description-form .cancel-edit').click(function() {
+                const form = $(this).closest('form');
+                form.hide();
+                form.siblings('.database-description').show();
+            });
+
+            // Email functionality
+            function loadAuthorizedEmails() {
+                $.ajax({
+                    url: '/api/email/authorized',
+                    method: 'GET',
+                    success: function(emails) {
+                        const dropdown = $('#emailDropdownMenu');
+                        
+                        // Clear existing items except header and divider
+                        dropdown.find('li').slice(2).remove();
+                        
+                        if (emails.length === 0) {
+                            dropdown.append(`
+                                <li class="px-3 py-2 text-muted small">
+                                    No authorized emails found.<br>
+                                    <a href="/admin" class="text-decoration-none">Configure in Admin</a>
+                                </li>
+                            `);
+                        } else {
+                            emails.forEach(function(email) {
+                                dropdown.append(`
+                                    <li>
+                                        <a class="dropdown-item send-email-btn" href="#" data-email="${email.email}" data-name="${email.name}">
+                                            <i class="fas fa-user me-2"></i>${email.name}<br>
+                                            <small class="text-muted">${email.email}</small>
+                                        </a>
+                                    </li>
+                                `);
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        const dropdown = $('#emailDropdownMenu');
+                        dropdown.find('li').slice(2).remove();
+                        dropdown.append(`
+                            <li class="px-3 py-2 text-muted small text-danger">
+                                Error loading emails: ${xhr.responseJSON?.error || 'Unknown error'}
+                            </li>
+                        `);
+                    }
+                });
+            }
+
+            // Handle send email button clicks
+            $(document).on('click', '.send-email-btn', function(e) {
+                e.preventDefault();
+                const recipientEmail = $(this).data('email');
+                const recipientName = $(this).data('name');
+                
+                $('#emailRecipient').text(`${recipientName} (${recipientEmail})`);
+                $('#emailRecipientAddress').val(recipientEmail);
+                $('#emailSubject').val(`{{ current_project.name if current_project else 'Database' }} Report`);
+                $('#emailModal').modal('show');
+            });
+
+            // Handle email form submission
+            $('#emailForm').submit(function(e) {
+                e.preventDefault();
+                
+                const attachPdf = $('#attachPdf').is(':checked');
+                const selectedTables = [];
+                
+                // Get selected tables if PDF attachment is requested
+                if (attachPdf) {
+                    $('.table-checkbox:checked').each(function() {
+                        selectedTables.push($(this).val());
+                    });
+                    
+                    if (selectedTables.length === 0) {
+                        alert('Please select at least one table to include in the PDF attachment, or uncheck "Attach PDF Report".');
+                        return;
+                    }
+                }
+                
+                const formData = {
+                    recipient_email: $('#emailRecipientAddress').val(),
+                    subject: $('#emailSubject').val(),
+                    body: $('#emailBody').val(),
+                    attach_pdf: attachPdf,
+                    selected_tables: selectedTables,
+                    project_name: '{{ current_project.name if current_project else "Database" }}'
+                };
+                
+                if (!formData.subject.trim() || !formData.body.trim()) {
+                    alert('Subject and message body are required');
+                    return;
+                }
+                
+                const submitBtn = $('#sendEmailBtn');
+                const originalText = submitBtn.html();
+                submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Sending...');
+                
+                $.ajax({
+                    url: '/api/email/send-with-pdf',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function(response) {
+                        $('#emailModal').modal('hide');
+                        alert('Email sent successfully!');
+                        $('#emailForm')[0].reset();
+                        $('#attachPdf').prop('checked', true); // Reset to default
+                    },
+                    error: function(xhr) {
+                        const error = xhr.responseJSON?.error || 'Unknown error';
+                        alert(`Failed to send email: ${error}`);
+                    },
+                    complete: function() {
+                        submitBtn.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+
+            // Load emails when dropdown is shown
+            $('#emailDropdown').on('show.bs.dropdown', function() {
+                loadAuthorizedEmails();
+            });
+
+            // PDF Generation and Table Selection functionality
+            
+            // Select all tables
+            $('#selectAllTables').click(function() {
+                $('.table-checkbox').prop('checked', true);
+            });
+
+            // Select no tables
+            $('#selectNoneTables').click(function() {
+                $('.table-checkbox').prop('checked', false);
+            });
+
+            // PDF Generation
+            $('#generatePdfBtn').click(function() {
+                const selectedTables = [];
+                $('.table-checkbox:checked').each(function() {
+                    selectedTables.push($(this).val());
+                });
+
+                if (selectedTables.length === 0) {
+                    alert('Please select at least one table to include in the PDF report.');
+                    return;
+                }
+
+                const button = $(this);
+                const originalText = button.html();
+                button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Generating PDF...');
+
+                $.ajax({
+                    url: '/api/generate-pdf',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        tables: selectedTables,
+                        project_name: '{{ current_project.name if current_project else "Database" }}'
+                    }),
+                    success: function(response) {
+                        // Create a temporary link to download the PDF
+                        const link = document.createElement('a');
+                        link.href = `/api/download-pdf/${response.filename}`;
+                        link.download = response.filename;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        alert('PDF generated successfully!');
+                    },
+                    error: function(xhr) {
+                        const error = xhr.responseJSON?.error || 'Unknown error';
+                        alert(`Failed to generate PDF: ${error}`);
+                    },
+                    complete: function() {
+                        button.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- Email Modal -->
+    <div class="modal fade" id="emailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-envelope me-2"></i>Send Email Report
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="emailForm">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>To:</strong></label>
+                            <div class="form-control-plaintext" id="emailRecipient">Recipient</div>
+                            <input type="hidden" id="emailRecipientAddress">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailSubject" class="form-label">Subject *</label>
+                            <input type="text" class="form-control" id="emailSubject" required placeholder="Enter email subject">
+                        </div>
+                        <div class="mb-3">
+                            <label for="emailBody" class="form-label">Message *</label>
+                            <textarea class="form-control" id="emailBody" rows="8" required placeholder="Enter your message here...">Hello,
+
+Please find the metadata report for the {{ current_project.name if current_project else 'database' }} project.
+
+You can access the full interactive report at: http://{{ request.host }}/table-view
+
+Best regards,
+Metadata Repository System</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="attachPdf" checked>
+                                <label class="form-check-label" for="attachPdf">
+                                    <i class="fas fa-file-pdf me-2 text-danger"></i>Attach PDF Report
+                                </label>
+                                <div class="form-text">
+                                    PDF will include only the tables currently selected in the sidebar.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> This email will be sent from the configured SMTP server to authorized recipients only.
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="emailForm" class="btn btn-primary" id="sendEmailBtn">
+                        <i class="fas fa-paper-plane me-2"></i>Send Email
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

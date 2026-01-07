@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Repository - Tree View</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Professional Black & White Theme */
+        :root {
+            --primary-dark: #1a1a1a;
+            --secondary-dark: #2d2d2d;
+            --light-gray: #f8f9fa;
+            --medium-gray: #6c757d;
+            --border-gray: #dee2e6;
+        }
+
+        .professional-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            margin-bottom: 0;
+        }
+
+        .header-brand {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-brand:hover {
+            color: #e9ecef !important;
+        }
+
+        .header-brand .icon {
+            background: white;
+            color: var(--primary-dark);
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            color: #ced4da;
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        .professional-nav {
+            background: white;
+            border-top: 1px solid var(--border-gray);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--medium-gray);
+            font-weight: 500;
+            border-radius: 0;
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--light-gray);
+            color: var(--primary-dark);
+            border-bottom-color: var(--medium-gray);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-dark);
+            color: white;
+            border-bottom-color: var(--primary-dark);
+        }
+
+        body {
+            background: var(--light-gray);
+        }
+
+        /* Tree view specific styles */
+        .tree-container {
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .content-container {
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .tree-view {
+            padding: 10px;
+        }
+        
+        .tree-node {
+            margin: 2px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .tree-node-content {
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .tree-node-content:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .tree-node-content.active {
+            background-color: #e3f2fd;
+            border-left: 3px solid #2196f3;
+        }
+        
+        .tree-node-icon {
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+        }
+        
+        .tree-node-label {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .tree-node-badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+        
+        .tree-children {
+            margin-left: 20px;
+            display: none;
+        }
+        
+        .tree-children.expanded {
+            display: block;
+        }
+        
+        .project-node {
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .table-node {
+            color: #6c757d;
+        }
+        
+        .column-node {
+            color: #868e96;
+            font-size: 13px;
+        }
+        
+        .column-details {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .column-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .column-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .column-type {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        
+        .phi-indicator {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .primary-key-indicator {
+            color: #198754;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Header -->
+    <header class="professional-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <a href="/" class="header-brand">
+                        <div class="icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div>
+                            <div>Metadata Repository</div>
+                            <p class="header-subtitle">Professional Data Dictionary & Analysis Platform</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="text-light">
+                        <small class="d-block">Current Database</small>
+                        <select id="headerProjectSelect" class="form-select form-select-sm bg-dark text-light border-secondary"
+                                data-current-project="{{ current_project.name if current_project else '' }}"
+                                style="width: auto; display: inline-block;">
+                            {% for project in projects %}
+                            <option value="{{ project.name }}" {% if current_project and project.name == current_project.name %}selected{% endif %}>
+                                {{ project.name }} ({{ project.source_type }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Professional Navigation -->
+    <nav class="professional-nav">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-start">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/table-view">
+                        <i class="fas fa-table me-2"></i>Table View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/tree">
+                        <i class="fas fa-sitemap me-2"></i>Tree View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/erd">
+                        <i class="fas fa-project-diagram me-2"></i>ERD
+                    </a>
+                </li>
+                <li class="nav-item ms-auto">
+                    <a class="nav-link" href="/admin">
+                        <i class="fas fa-cog me-2"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Tree Navigation -->
+            <div class="col-md-4 col-lg-3 tree-container">
+                <div class="tree-view">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">Databases</h6>
+                        <button class="btn btn-sm btn-outline-secondary" id="refreshTreeBtn">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                    <div id="treeContainer">
+                        <div class="loading-spinner">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="col-md-8 col-lg-9 content-container">
+                <div id="contentArea">
+                    <div class="empty-state">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <h4>Select a column to view details</h4>
+                        <p>Click on any column in the tree to see its metadata and statistics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadTreeData();
+            
+            $('#refreshTreeBtn').click(function() {
+                loadTreeData();
+            });
+        });
+
+        function loadTreeData() {
+            $('#treeContainer').html('<div class="loading-spinner"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+            
+            $.get('/api/tree-data')
+                .done(function(data) {
+                    renderTree(data);
+                })
+                .fail(function() {
+                    $('#treeContainer').html('<div class="alert alert-danger">Failed to load tree data</div>');
+                });
+        }
+
+        function renderTree(projects) {
+            let html = '';
+            
+            projects.forEach(function(project) {
+                html += renderProjectNode(project);
+            });
+            
+            $('#treeContainer').html(html);
+            
+            // Add click handlers
+            $('.tree-node-content').click(function(e) {
+                e.stopPropagation();
+                const node = $(this);
+                const type = node.data('type');
+                
+                // Handle expand/collapse
+                if (type === 'project' || type === 'table') {
+                    const children = node.parent().find('> .tree-children');
+                    const icon = node.find('.tree-node-icon i');
+                    
+                    if (children.hasClass('expanded')) {
+                        children.removeClass('expanded');
+                        icon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+                    } else {
+                        children.addClass('expanded');
+                        icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+                    }
+                }
+                
+                // Handle column selection
+                if (type === 'column') {
+                    $('.tree-node-content').removeClass('active');
+                    node.addClass('active');
+                    loadColumnDetails(node.data('project-id'), node.data('table-id'), node.data('column-name'));
+                }
+            });
+        }
+
+        function renderProjectNode(project) {
+            const tables = project.tables || [];
+            const tableCount = tables.length;
+            
+            let html = `
+                <div class="tree-node">
+                    <div class="tree-node-content project-node" data-type="project" data-project-id="${project.id}">
+                        <span class="tree-node-icon">
+                            <i class="fas fa-chevron-right"></i>
+                        </span>
+                        <i class="fas fa-database text-primary"></i>
+                        <span class="tree-node-label">${project.name}</span>
+                        <span class="badge bg-secondary tree-node-badge">${tableCount} tables</span>
+                    </div>
+                    <div class="tree-children">
+            `;
+            
+            tables.forEach(function(table) {
+                html += renderTableNode(project.id, table);
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function renderTableNode(projectId, table) {
+            const columns = table.columns || [];
+            const columnCount = columns.length;
+            const rowCount = table.row_count || 0;
+            
+            let html = `
+                <div class="tree-node">
+                    <div class="tree-node-content table-node" data-type="table" data-project-id="${projectId}" data-table-id="${table.id}">
+                        <span class="tree-node-icon">
+                            <i class="fas fa-chevron-right"></i>
+                        </span>
+                        <i class="fas fa-table text-success"></i>
+                        <span class="tree-node-label">${table.name}</span>
+                        <span class="badge bg-info tree-node-badge">${columnCount} cols</span>
+                        <span class="badge bg-light text-dark tree-node-badge">${rowCount.toLocaleString()} rows</span>
+                        ${table.has_phi ? '<i class="fas fa-shield-alt text-danger ms-1" title="Contains PHI"></i>' : ''}
+                    </div>
+                    <div class="tree-children">
+            `;
+            
+            columns.forEach(function(column) {
+                html += renderColumnNode(projectId, table.id, column);
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function renderColumnNode(projectId, tableId, column) {
+            const isPrimaryKey = column.name === 'id' || column.name === 'Id' || column.name.toLowerCase().endsWith('_id');
+            const isNullable = column.nullable;
+            
+            return `
+                <div class="tree-node">
+                    <div class="tree-node-content column-node" data-type="column" data-project-id="${projectId}" data-table-id="${tableId}" data-column-name="${column.name}">
+                        <span class="tree-node-icon">
+                            <i class="fas fa-columns text-muted"></i>
+                        </span>
+                        <span class="tree-node-label">${column.name}</span>
+                        <span class="badge bg-light text-dark tree-node-badge">${column.type}</span>
+                        ${isPrimaryKey ? '<i class="fas fa-key text-warning ms-1" title="Primary Key"></i>' : ''}
+                        ${!isNullable ? '<i class="fas fa-exclamation-circle text-info ms-1" title="Not Nullable"></i>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadColumnDetails(projectId, tableId, columnName) {
+            $('#contentArea').html('<div class="loading-spinner"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+            
+            $.get(`/api/column-details/${projectId}/${tableId}/${columnName}`)
+                .done(function(data) {
+                    renderColumnDetails(data);
+                })
+                .fail(function() {
+                    $('#contentArea').html('<div class="alert alert-danger">Failed to load column details</div>');
+                });
+        }
+
+        function renderColumnDetails(data) {
+            const column = data.column;
+            const stats = data.stats;
+            const frequencies = data.frequencies || [];
+            
+            let html = `
+                <div class="column-details">
+                    <div class="column-header">
+                        <div>
+                            <h2 class="column-title">${column.table_name}.${column.column_name}</h2>
+                            <span class="column-type">${column.data_type}</span>
+                            ${column.nullable ? '' : '<span class="badge bg-warning ms-2">NOT NULL</span>'}
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Unique Values</div>
+                            <div class="stat-value">${column.unique_count?.toLocaleString() || 'N/A'}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Null Count</div>
+                            <div class="stat-value">${stats.null_count?.toLocaleString() || 'N/A'}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Null %</div>
+                            <div class="stat-value">${stats.null_percentage?.toFixed(2) || 'N/A'}%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Most Common</div>
+                            <div class="stat-value">${stats.most_common || 'N/A'}</div>
+                        </div>
+                    </div>
+                    
+                    ${column.min_value && column.max_value ? `
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">Min Value</div>
+                                <div class="stat-value">${column.min_value}</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Max Value</div>
+                                <div class="stat-value">${column.max_value}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${stats.sample_values && stats.sample_values.length > 0 ? `
+                        <div class="mb-3">
+                            <h5>Sample Values</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${stats.sample_values.map(val => `<span class="badge bg-light text-dark">${val}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${frequencies.length > 0 ? `
+                        <div class="mb-3">
+                            <h5>Value Frequencies</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Value</th>
+                                            <th>Count</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${frequencies.slice(0, 10).map(freq => `
+                                            <tr>
+                                                <td><code>${freq.value}</code></td>
+                                                <td>${freq.count.toLocaleString()}</td>
+                                                <td>${freq.description || '<em>No description</em>'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="text-muted">
+                        <small>Description: ${column.description || 'No description available'}</small>
+                    </div>
+                </div>
+            `;
+            
+            $('#contentArea').html(html);
+        }
+
+        // Handle header project switching
+        $('#headerProjectSelect').on('change', function() {
+            const projectName = $(this).val();
+            if (!projectName || projectName === 'Loading projects...') return;
+
+            // Show loading state
+            $(this).prop('disabled', true);
+            
+            $.ajax({
+                url: '/api/switch-project',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({project_name: projectName}),
+                success: function() {
+                    location.reload();
+                },
+                error: function(xhr) {
+                    alert('Error switching project: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                    $('#headerProjectSelect').prop('disabled', false);
+                }
+            });
+        });
+
+        // Refresh projects list to stay in sync with backend
+        $.get('/api/projects').done(function(response) {
+            const select = $('#headerProjectSelect');
+            const currentProject = select.data('current-project');
+            const projectList = response.projects || response;
+
+            select.empty();
+            projectList.forEach(function(project) {
+                const option = $('<option>')
+                    .val(project.name)
+                    .text(`${project.name} (${project.source_type})`);
+                if (currentProject && project.name === currentProject) {
+                    option.prop('selected', true);
+                }
+                select.append(option);
+            });
+        });
+    </script>
+</body>
+</html>

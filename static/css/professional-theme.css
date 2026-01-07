@@ -1,0 +1,137 @@
+/* Professional Black & White Theme */
+:root {
+    --primary-dark: #1a1a1a;
+    --secondary-dark: #2d2d2d;
+    --light-gray: #f8f9fa;
+    --medium-gray: #6c757d;
+    --border-gray: #dee2e6;
+}
+
+.professional-header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+    color: white;
+    padding: 1.5rem 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    margin-bottom: 0;
+}
+
+.header-brand {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white !important;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header-brand:hover {
+    color: #e9ecef !important;
+}
+
+.header-brand .icon {
+    background: white;
+    color: var(--primary-dark);
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.header-subtitle {
+    color: #ced4da;
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 300;
+}
+
+.professional-nav {
+    background: white;
+    border-top: 1px solid var(--border-gray);
+    padding: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-pills .nav-link {
+    color: var(--medium-gray);
+    font-weight: 500;
+    border-radius: 0;
+    padding: 1rem 1.5rem;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+    background: var(--light-gray);
+    color: var(--primary-dark);
+    border-bottom-color: var(--medium-gray);
+}
+
+.nav-pills .nav-link.active {
+    background: var(--primary-dark);
+    color: white;
+    border-bottom-color: var(--primary-dark);
+}
+
+.content-area {
+    background: white;
+    padding: 2rem 0;
+}
+
+.page-title {
+    color: var(--primary-dark);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: var(--medium-gray);
+    margin-bottom: 2rem;
+}
+
+.card {
+    border: 1px solid var(--border-gray);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    background: var(--light-gray);
+    border-bottom: 1px solid var(--border-gray);
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.btn-primary {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-dark);
+    border-color: var(--secondary-dark);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.sticky-top {
+    position: sticky;
+}
+
+.list-group-item-action:hover {
+    background-color: var(--light-gray);
+}
+
+.list-group-item-action.active {
+    background-color: var(--primary-dark);
+    color: white;
+}

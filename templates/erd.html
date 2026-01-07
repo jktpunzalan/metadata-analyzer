@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Repository - Entity Relationship Diagram</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    <style>
+        /* Professional Black & White Theme */
+        :root {
+            --primary-dark: #1a1a1a;
+            --secondary-dark: #2d2d2d;
+            --light-gray: #f8f9fa;
+            --medium-gray: #6c757d;
+            --border-gray: #dee2e6;
+        }
+
+        .professional-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            margin-bottom: 0;
+        }
+
+        .header-brand {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-brand:hover {
+            color: #e9ecef !important;
+        }
+
+        .header-brand .icon {
+            background: white;
+            color: var(--primary-dark);
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            color: #ced4da;
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        .professional-nav {
+            background: white;
+            border-top: 1px solid var(--border-gray);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--medium-gray);
+            font-weight: 500;
+            border-radius: 0;
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--light-gray);
+            color: var(--primary-dark);
+            border-bottom-color: var(--medium-gray);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-dark);
+            color: white;
+            border-bottom-color: var(--primary-dark);
+        }
+
+        .content-area {
+            background: white;
+            padding: 2rem 0;
+        }
+
+        .page-title {
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--medium-gray);
+            margin-bottom: 2rem;
+        }
+
+        /* Enhanced card styling */
+        .card {
+            border: 1px solid var(--border-gray);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--border-gray);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        /* Professional button styling */
+        .btn-primary {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary-dark);
+            border-color: var(--secondary-dark);
+        }
+
+        /* ERD specific styling */
+        .diagram-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: auto;
+        }
+        .controls {
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px;
+            z-index: 100;
+        }
+        #mermaidCode {
+            width: 100%;
+            height: 200px;
+            font-family: monospace;
+            display: none;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-width: fit-content;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Header -->
+    <header class="professional-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <a href="/" class="header-brand">
+                        <div class="icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div>
+                            <div>Metadata Repository</div>
+                            <p class="header-subtitle">Professional Data Dictionary & Analysis Platform</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="text-light">
+                        <small class="d-block">Current Database</small>
+                        <select id="headerProjectSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto; display: inline-block;">
+                            {% for project in projects %}
+                            <option value="{{ project.name }}" {% if project.name == current_project.name %}selected{% endif %}>
+                                {{ project.name }} ({{ project.source_type }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Professional Navigation -->
+    <nav class="professional-nav">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-start">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/table-view">
+                        <i class="fas fa-table me-2"></i>Table View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tree">
+                        <i class="fas fa-sitemap me-2"></i>Tree View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/erd">
+                        <i class="fas fa-project-diagram me-2"></i>ERD
+                    </a>
+                </li>
+                <li class="nav-item ms-auto">
+                    <a class="nav-link" href="/admin">
+                        <i class="fas fa-cog me-2"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="row mb-4">
+                <div class="col">
+                    <h1 class="page-title">Entity Relationship Diagram</h1>
+                    <p class="page-subtitle">Visualize data relationships and table structures</p>
+                </div>
+            </div>
+
+            <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">Entity Relationship Diagram</h2>
+
+                {% if error %}
+                <div class="alert alert-danger">
+                    Error generating ERD: {{ error }}
+                </div>
+                {% else %}
+                <div class="controls">
+                    <button class="btn btn-primary" id="zoomIn">Zoom In</button>
+                    <button class="btn btn-primary" id="zoomOut">Zoom Out</button>
+                    <button class="btn btn-secondary" id="toggleCode">Show/Hide Mermaid Code</button>
+                    <button class="btn btn-success" id="download">Download as SVG</button>
+                </div>
+
+                <textarea id="mermaidCode">{{ mermaid_code }}</textarea>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+{{ mermaid_code }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            logLevel: 'error',
+            maxTextSize: 500000,
+            flowchart: {
+                useMaxWidth: true
+            },
+            er: {
+                diagramPadding: 20,
+                layoutDirection: 'TB',
+                minEntityWidth: 100,
+                minEntityHeight: 75,
+                entityPadding: 15,
+                stroke: 'gray',
+                fill: 'white',
+                fontSize: 12
+            }
+        });
+
+        // Add error handling for Mermaid rendering
+        document.addEventListener('DOMContentLoaded', function() {
+            const mermaidElements = document.querySelectorAll('.mermaid');
+            if (mermaidElements.length > 0) {
+                mermaid.init();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            let currentZoom = 1;
+            const diagram = document.querySelector('.diagram-container');
+
+            document.getElementById('zoomIn').addEventListener('click', () => {
+                currentZoom *= 1.2;
+                diagram.style.transform = `scale(${currentZoom})`;
+            });
+
+            document.getElementById('zoomOut').addEventListener('click', () => {
+                currentZoom = Math.max(0.1, currentZoom / 1.2);
+                diagram.style.transform = `scale(${currentZoom})`;
+            });
+
+            document.getElementById('toggleCode').addEventListener('click', () => {
+                const code = document.getElementById('mermaidCode');
+                code.style.display = code.style.display === 'none' ? 'block' : 'none';
+            });
+
+            document.getElementById('download').addEventListener('click', () => {
+                const svg = document.querySelector('.mermaid svg');
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const blob = new Blob([svgData], {type: 'image/svg+xml'});
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'erd.svg';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            });
+
+            // Handle header project switching
+            document.getElementById('headerProjectSelect').addEventListener('change', function() {
+                const projectName = this.value;
+                if (!projectName) return;
+
+                // Show loading state
+                this.disabled = true;
+                
+                fetch('/api/switch-project', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({project_name: projectName})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    location.reload();
+                })
+                .catch(error => {
+                    alert('Error switching project: ' + error);
+                    this.disabled = false;
+                });
+            });
+        });
+    </script>
+        </div> <!-- End container -->
+    </div> <!-- End content-area -->
+</body>
+</html>

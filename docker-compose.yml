@@ -1,0 +1,61 @@
+services:
+  mdr:
+    build: .
+    container_name: mdr_app
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - FLASK_DEBUG=0
+      - AI_ENABLED=true
+      - AI_BASE_URL=http://llama:11434
+      - AI_TIMEOUT=120
+      - AI_MODEL=llama2-chat
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./instance:/app/instance
+      - ./models:/app/models
+      - ./ollama_config.json:/app/ollama_config.json
+    depends_on:
+      redis:
+        condition: service_started
+      llama:
+        condition: service_started
+    restart: unless-stopped
+
+  celery:
+    build: .
+    container_name: mdr_worker
+    command: celery -A celery_app.celery worker --loglevel=info
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./instance:/app/instance
+      - ./models:/app/models
+      - ./ollama_config.json:/app/ollama_config.json
+    depends_on:
+      redis:
+        condition: service_started
+      mdr:
+        condition: service_started
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: redis_broker
+    restart: unless-stopped
+
+  llama:
+    image: ollama/ollama:latest
+    container_name: llama_ai
+    volumes:
+      - ./models:/root/.ollama/models
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    restart: unless-stopped

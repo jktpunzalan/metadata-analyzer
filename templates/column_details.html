@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Repository - Column Details: {{ column_info.column_name }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        /* Professional Black & White Theme */
+        :root {
+            --primary-dark: #1a1a1a;
+            --secondary-dark: #2d2d2d;
+            --light-gray: #f8f9fa;
+            --medium-gray: #6c757d;
+            --border-gray: #dee2e6;
+        }
+
+        .professional-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            margin-bottom: 0;
+        }
+
+        .header-brand {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-brand:hover {
+            color: #e9ecef !important;
+        }
+
+        .header-brand .icon {
+            background: white;
+            color: var(--primary-dark);
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            color: #ced4da;
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        .professional-nav {
+            background: white;
+            border-top: 1px solid var(--border-gray);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--medium-gray);
+            font-weight: 500;
+            border-radius: 0;
+            padding: 1rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--light-gray);
+            color: var(--primary-dark);
+            border-bottom-color: var(--medium-gray);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-dark);
+            color: white;
+            border-bottom-color: var(--primary-dark);
+        }
+
+        .content-area {
+            background: white;
+            padding: 2rem 0;
+        }
+
+        .page-title {
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--medium-gray);
+            margin-bottom: 2rem;
+        }
+
+        /* Enhanced card styling */
+        .card {
+            border: 1px solid var(--border-gray);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--border-gray);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        /* Professional button styling */
+        .btn-primary {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary-dark);
+            border-color: var(--secondary-dark);
+        }
+
+        /* Column details specific styles */
+        .value-description {
+            cursor: pointer;
+        }
+        .description-form {
+            display: none;
+        }
+        .chart-container {
+            height: 400px;
+            margin-bottom: 2rem;
+        }
+        .stats-card {
+            margin-bottom: 1rem;
+        }
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .column-header {
+            background: var(--light-gray);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .column-title {
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .column-breadcrumb {
+            color: var(--medium-gray);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Header -->
+    <header class="professional-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <a href="/" class="header-brand">
+                        <div class="icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div>
+                            <div>Metadata Repository</div>
+                            <p class="header-subtitle">Professional Data Dictionary & Analysis Platform</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="text-light">
+                        <small class="d-block">Current Database</small>
+                        <select id="headerProjectSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto; display: inline-block;">
+                            <option>Loading projects...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Professional Navigation -->
+    <nav class="professional-nav">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-start">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/table-view">
+                        <i class="fas fa-table me-2"></i>Table View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tree">
+                        <i class="fas fa-sitemap me-2"></i>Tree View
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/erd">
+                        <i class="fas fa-project-diagram me-2"></i>ERD
+                    </a>
+                </li>
+                <li class="nav-item ms-auto">
+                    <a class="nav-link" href="/admin">
+                        <i class="fas fa-cog me-2"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <div class="container">
+            <!-- Column Header -->
+            <div class="column-header">
+                <div class="column-breadcrumb">
+                    <i class="fas fa-layer-group me-2"></i>{{ column_info.table_name }}
+                </div>
+                <h1 class="column-title">
+                    <i class="fas fa-columns me-3"></i>{{ column_info.column_name }}
+                </h1>
+                <p class="lead">{{ column_info.description or 'No description available' }}</p>
+            </div>
+
+        <div class="row">
+            <!-- Statistics -->
+            <div class="col-md-4">
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Column Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Data Type:</span>
+                                <span class="badge bg-primary">{{ column_info.data_type }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Null Count:</span>
+                                <span class="badge bg-secondary">{{ stats.null_count }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Null Percentage:</span>
+                                <span class="badge bg-info">{{ "%.2f"|format(stats.null_percentage) }}%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Unique Values:</span>
+                                <span class="badge bg-success">{{ stats.unique_count }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Most Common:</span>
+                                <span class="badge bg-warning text-dark">{{ stats.most_common }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Sample Values</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group">
+                            {% for value in stats.sample_values %}
+                            <li class="list-group-item">{{ value }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Value Frequency Chart -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Value Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="frequencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value Descriptions Table -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Value Descriptions</h5>
+            </div>
+            <div class="card-body table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Value</th>
+                            <th>Frequency</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for freq in frequencies %}
+                        <tr>
+                            <td>{{ freq.value }}</td>
+                            <td>{{ freq.count }}</td>
+                            <td>
+                                <span class="value-description" data-value="{{ freq.value }}">
+                                    {{ freq.description or 'Click to add description' }}
+                                </span>
+                                <form class="description-form">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="description"
+                                               value="{{ freq.description }}">
+                                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                        <button type="button" class="btn btn-secondary btn-sm cancel-edit">Cancel</button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-sm edit-description"
+                                        data-value="{{ freq.value }}">
+                                    Edit
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize frequency chart
+        const ctx = document.getElementById('frequencyChart').getContext('2d');
+        const frequencyData = {{ frequencies|tojson }};
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: frequencyData.map(d => d.value),
+                datasets: [{
+                    label: 'Frequency',
+                    data: frequencyData.map(d => d.count),
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Handle description editing
+        document.querySelectorAll('.edit-description').forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                row.querySelector('.value-description').style.display = 'none';
+                row.querySelector('.description-form').style.display = 'block';
+            });
+        });
+
+        // Handle form submission
+        document.querySelectorAll('.description-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const row = this.closest('tr');
+                const value = row.querySelector('.edit-description').dataset.value;
+                const description = this.querySelector('input[name="description"]').value;
+
+                fetch('/api/value-description', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        table_id: {{ column_info.table_id }},
+                        column_name: '{{ column_info.column_name }}',
+                        value: value,
+                        description: description
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        row.querySelector('.value-description').textContent = description;
+                        this.style.display = 'none';
+                        row.querySelector('.value-description').style.display = 'block';
+                    } else {
+                        alert('Error updating description');
+                    }
+                });
+            });
+        });
+
+        // Handle cancel button
+        document.querySelectorAll('.cancel-edit').forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                row.querySelector('.description-form').style.display = 'none';
+                row.querySelector('.value-description').style.display = 'block';
+            });
+        });
+
+        // Handle header project switching
+        document.getElementById('headerProjectSelect').addEventListener('change', function() {
+            const projectName = this.value;
+            if (!projectName || projectName === 'Loading projects...') return;
+
+            // Show loading state
+            this.disabled = true;
+            
+            fetch('/api/switch-project', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({project_name: projectName})
+            })
+            .then(response => response.json())
+            .then(data => {
+                location.reload();
+            })
+            .catch(error => {
+                alert('Error switching project: ' + error);
+                this.disabled = false;
+            });
+        });
+
+        // Load projects into header dropdown
+        fetch('/api/projects')
+            .then(response => response.json())
+            .then(projects => {
+                const select = document.getElementById('headerProjectSelect');
+                select.innerHTML = '';
+                
+                projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.name;
+                    option.textContent = `${project.name} (${project.source_type})`;
+                    select.appendChild(option);
+                });
+                
+                // Set current project if available
+                if (projects.length > 0) {
+                    select.value = projects[0].name;
+                }
+            });
+    </script>
+        </div> <!-- End container -->
+    </div> <!-- End content-area -->
+</body>
+</html>
